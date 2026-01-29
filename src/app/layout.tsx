@@ -5,6 +5,7 @@ import { Geist } from "next/font/google";
 
 import { TRPCReactProvider } from "@/trpc/react";
 import { ConvexClientProvider } from "../components/providers/ConvexClientProvider";
+import { Toaster } from "@/components/ui/sonner"
 
 export const metadata: Metadata = {
   title: "Create T3 App",
@@ -28,6 +29,7 @@ export default function RootLayout({
           {children}
         </TRPCReactProvider>
       </ConvexClientProvider>
+      <Toaster />
       </body>
     </html>
   );

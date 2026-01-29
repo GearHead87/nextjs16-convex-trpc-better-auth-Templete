@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,16 +12,14 @@ import { Loader2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 
 export default function LoginForm() {
-    const router = useRouter();
     const searchParams = useSearchParams();
-    const callbackUrl = searchParams.get('callbackUrl') ?? '/dashboard';
+    const callbackUrl = searchParams.get('callbackUrl') ?? '/';
 
     const [form, setForm] = useState<{ email: string; password: string }>({
         email: '',
         password: '',
     });
     const [loading, setLoading] = useState(false);
-    const [googleLoading, setGoogleLoading] = useState(false);
 
     const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -29,39 +27,23 @@ export default function LoginForm() {
             setLoading(true);
             const { data, error } = await authClient.signIn.email(
                 {
-                    /**
-                     * The user email
-                     */
                     email: form.email,
-                    /**
-                     * The user password
-                     */
                     password: form.password,
-                    /**
-                     * A URL to redirect to after the user verifies their email (optional)
-                     */
                     callbackURL: callbackUrl,
-                    /**
-                     * remember the user session after the browser is closed.
-                     * @default true
-                     */
                     rememberMe: false,
                 },
                 {
+                    onRequest: (ctx) => {
+                        toast.loading('Signing in...');
+                    },
                     onSuccess: (ctx) => {
-                        router.push(callbackUrl);
+                        toast.success('Signed in successfully');
                     },
                     onError: (ctx) => {
-                        if (ctx.error?.status === 403) {
-                            router.push(`/verify-account?email=${encodeURIComponent(form.email)}`);
-                            return;
-                        }
                         toast.error(ctx.error.message);
                     },
                 },
             );
-
-            console.log('LoginForm data', data, error);
         } catch (err) {
             const message = err instanceof Error ? err.message : 'Login failed';
             toast.error(message);
@@ -70,62 +52,8 @@ export default function LoginForm() {
         }
     };
 
-    const handleGoogle = async () => {
-        try {
-            setGoogleLoading(true);
-            await authClient.signIn.social(
-                {
-                    /**
-                     * The social provider ID
-                     * @example "github", "google", "apple"
-                     */
-                    provider: 'google',
-                    /**
-                     * A URL to redirect after the user authenticates with the provider
-                     * @default "/"
-                     */
-                    callbackURL: callbackUrl,
-                    /**
-                     * A URL to redirect if an error occurs during the sign in process
-                     */
-                    errorCallbackURL: callbackUrl,
-                    /**
-                     * A URL to redirect if the user is newly registered
-                     */
-                    newUserCallbackURL: callbackUrl,
-                },
-                {
-                    onSuccess: (ctx) => {
-                        router.push(callbackUrl);
-                    },
-                    onError: (ctx) => {
-                        toast.error(ctx.error.message);
-                    },
-                },
-            );
-        } catch (err) {
-            toast.error('Google login failed');
-            setGoogleLoading(false);
-        }
-    };
-
     return (
         <div className="space-y-4">
-            {/* <Button
-                onClick={handleGoogle}
-                variant="outline"
-                size="lg"
-                className="bg-background hover:bg-accent w-full"
-                disabled={googleLoading}
-            >
-                {googleLoading ? (
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                ) : (
-                    <FcGoogle className="mr-2 size-5" />
-                )}
-                {googleLoading ? 'Signing in...' : 'Continue with Google'}
-            </Button> */}
-
             <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                     <Separator className="w-full" />
