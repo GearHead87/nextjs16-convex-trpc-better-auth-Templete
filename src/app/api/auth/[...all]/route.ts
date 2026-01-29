@@ -1,5 +1,11 @@
-import { toNextJsHandler } from "better-auth/next-js";
+import { handler } from "@/lib/auth-server";
 
-import { auth } from "@/server/better-auth";
+export const { GET, POST } = handler;
 
-export const { GET, POST } = toNextJsHandler(auth.handler);
+// Without Convex
+
+// import { toNextJsHandler } from "better-auth/next-js";
+
+// import { auth } from "@/server/better-auth";
+
+// export const { GET, POST } = toNextJsHandler(auth.handler);
