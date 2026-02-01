@@ -6,6 +6,7 @@ import { Geist } from "next/font/google";
 import { TRPCReactProvider } from "@/trpc/react";
 import { ConvexClientProvider } from "../components/providers/ConvexClientProvider";
 import { Toaster } from "@/components/ui/sonner"
+import { getToken } from "@/lib/auth-server";
 
 export const metadata: Metadata = {
   title: "Create T3 App",
@@ -18,18 +19,19 @@ const geist = Geist({
   variable: "--font-geist-sans",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const token = await getToken();
   return (
     <html lang="en" className={`${geist.variable}`}>
       <body>
-      <ConvexClientProvider>
-        <TRPCReactProvider>
-          {children}
-        </TRPCReactProvider>
-      </ConvexClientProvider>
-      <Toaster />
+        <ConvexClientProvider initialToken={token}>
+          <TRPCReactProvider>
+            {children}
+          </TRPCReactProvider>
+        </ConvexClientProvider>
+        <Toaster />
       </body>
     </html>
   );
