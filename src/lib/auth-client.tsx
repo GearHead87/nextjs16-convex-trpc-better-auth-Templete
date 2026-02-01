@@ -12,6 +12,7 @@ export const authClient = createAuthClient({
   plugins: [convexClient()],
 });
 
+export type Session = typeof authClient.$Infer.Session;
 
 export const ClientAuthBoundary = ({ children }: PropsWithChildren) => {
   const router = useRouter();
